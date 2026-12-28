@@ -1,0 +1,152 @@
+{
+  "measuredAt": "2026-12-28T12:14:59.297Z",
+  "node": "v24.22.1",
+  "rows": 200,
+  "methodology": {
+    "semanticGate": "payload byte-identity asserted before any perf assertion",
+    "sampling": "initial n=5, solution cold n=10 (distinct cache keys), warm n=20",
+    "percentiles": "nearest-rank P50/P95/P99 over measured samples",
+    "simulatedDbMsPerQuery": 3,
+    "note": "measure production builds, not dev mode; absolute ms are machine-dependent, query counts exact"
+  },
+  "latency": {
+    "initial": {
+      "n": 5,
+      "samplesMs": [
+        668,
+        685.9,
+        656.1,
+        657.1,
+        681.5
+      ],
+      "p50": 668,
+      "p95": 685.9,
+      "p99": 685.9,
+      "min": 656.1,
+      "max": 685.9
+    },
+    "solutionCold": {
+      "n": 10,
+      "samplesMs": [
+        15.6,
+        5.8,
+        5.6,
+        5.6,
+        5.9,
+        5.7,
+        5.8,
+        6.3,
+        5.6,
+        5.8
+      ],
+      "p50": 5.8,
+      "p95": 15.6,
+      "p99": 15.6,
+      "min": 5.6,
+      "max": 15.6
+    },
+    "solutionWarm": {
+      "n": 20,
+      "samplesMs": [
+        5.8,
+        5.6,
+        2.1,
+        1.8,
+        2.4,
+        2.4,
+        2.3,
+        2,
+        2.2,
+        2,
+        3.3,
+        3.8,
+        1.9,
+        1.7,
+        1.6,
+        1.8,
+        1.7,
+        1.9,
+        2.2,
+        1.8
+      ],
+      "p50": 2,
+      "p95": 5.6,
+      "p99": 5.8,
+      "min": 1.6,
+      "max": 5.8
+    }
+  },
+  "queries": {
+    "initialPerRequest": 201,
+    "solutionCold": 2,
+    "solutionWarmNew": 0,
+    "singleFlightBurst20": 2,
+    "singleFlightJoins": 19
+  },
+  "cache": {
+    "capInVerifier": 8,
+    "sizeAfter12Keys": 8,
+    "evictions": 6,
+    "ttlMs": 30000
+  },
+  "speedupP50Cold": 115.2,
+  "speedupP50Warm": 334,
+  "checks": [
+    {
+      "label": "semantic equivalence first (identical payload)",
+      "pass": true,
+      "detail": "200 rows, byte-identical across initial/solution-cold/solution-warm"
+    },
+    {
+      "label": "initial query count = N+1 per request",
+      "pass": true,
+      "detail": "request1=201, after request2=402, N=200"
+    },
+    {
+      "label": "solution cold query count = 2 (batch, not fake-batched N+1)",
+      "pass": true,
+      "detail": "cold=2"
+    },
+    {
+      "label": "solution warm query count = 0 new queries (cache hit)",
+      "pass": true,
+      "detail": "total=2, cacheHits=1"
+    },
+    {
+      "label": "single-flight: 20 concurrent cold requests = 2 queries total",
+      "pass": true,
+      "detail": "queries=2, joined-inflight=19, payloads identical=true"
+    },
+    {
+      "label": "LRU cache bounded by cap (evictions happen)",
+      "pass": true,
+      "detail": "cacheSize=8, cap=8, evictions=6"
+    },
+    {
+      "label": "solution cold P95 beats initial P50",
+      "pass": true,
+      "detail": "initial p50=668ms p95=685.9ms | cold p50=5.8ms p95=15.6ms p99=15.6ms (n=10)"
+    },
+    {
+      "label": "solution warm P95 beats initial P50",
+      "pass": true,
+      "detail": "warm p50=2ms p95=5.6ms p99=5.8ms (n=20)"
+    },
+    {
+      "label": "solution frontend: memo + useMemo + useCallback + windowing",
+      "pass": true,
+      "detail": "all four patterns present in solution/src/App.jsx"
+    },
+    {
+      "label": "solution frontend: stable keys, no inline handler props (memo not defeated)",
+      "pass": true,
+      "detail": "key={u.id}, onSelect passed by reference"
+    },
+    {
+      "label": "initial frontend: no memo/virtualization (problem reproduced)",
+      "pass": true,
+      "detail": "initial/src/App.jsx renders all rows without memo"
+    }
+  ],
+  "allPass": true
+}
